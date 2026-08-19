@@ -1,32 +1,35 @@
 import json
 import os
 
-list = []
+parsedList = []
 listFile = "whitelist.json"
 
 class whitelist:
   @staticmethod
   def load():
-    global list
+    global parsedList
     if os.path.exists(listFile):
-      with open(listFile, "r") as file:
-        data = json.load(file)
-        list = data.get("list", "")
-        return 0
+      try:
+        with open(listFile, "r") as file:
+          data = json.load(file)
+          parsedList = data.get("list", [])
+          return 0
+      except json.JSONDecodeError:
+        parsedList = []
     else:
       return 1
 
   @staticmethod
   def find(tag):
-    if tag in list:
+    if tag in parsedList:
       return True
     else:
       return False
 
   @staticmethod
   def add(tag):
-    list.append(tag)
+    parsedList.append(tag)
     with open(listFile, "w") as file:
       json.dump({
-        "list": list
+        "list": parsedList
       }, file)

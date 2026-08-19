@@ -27,6 +27,7 @@ def runBot():
         chatID,
         "User not authorized"
       )
+      return -1
     
     configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
