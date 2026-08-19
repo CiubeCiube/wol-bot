@@ -10,10 +10,7 @@ def runBot():
 
   @bot.message_handler(commands=['start'])
   def start(message):
-    bot.reply_to(message, """
-      Hello there, I am WoLBot.
-      From now on any sended message will send a WoL packet
-    """)
+    bot.reply_to(message, "Hello there, I am WoLBot.\nFrom now on any sent message will send a WoL packet")
 
   @bot.message_handler(commands=['settarget'])
   def askTarget(message):
