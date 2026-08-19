@@ -28,7 +28,7 @@ def runBot():
     else:
       bot.send_message(
         chatID,
-        "Please insert the MAC address"
+        "Please insert the new MAC address"
       )
       bot.register_next_step_handler(sent, handleNewMac)
 
@@ -42,11 +42,11 @@ def runBot():
         bot.reply_to(message, "Unreachable")
 
     else:
-      bot.reply_to(message, "Please set an IP address first with /setIP")
+      bot.reply_to(message, "Please set an IP address first with /setip")
 
   @bot.message_handler(commands=['setmac'])
   def askMAC(message):
-    sent = bot.reply_to(message, "Please insert new MAC adress: ")
+    sent = bot.reply_to(message, "Please insert the new MAC adress: ")
     bot.register_next_step_handler(sent, handleNewMac)
 
   def handleNewMac(message):
@@ -69,7 +69,7 @@ def runBot():
 
   @bot.message_handler(commands=['setip'])
   def askIP(message):
-    sent = bot.reply_to(message, "Please insert new IP adress: ")
+    sent = bot.reply_to(message, "Please insert the new IP adress: ")
     bot.register_next_step_handler(sent, handleNewIP)
 
   def handleNewIP(message):
