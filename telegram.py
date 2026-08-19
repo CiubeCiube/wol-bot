@@ -44,7 +44,7 @@ def runBot():
     else:
       bot.reply_to(message, "Please set an IP address first with /setIP")
 
-  @bot.message_handler(commands=['setMAC'])
+  @bot.message_handler(commands=['setmac'])
   def askMAC(message):
     sent = bot.reply_to(message, "Please insert new MAC adress: ")
     bot.register_next_step_handler(sent, handleNewMac)
@@ -67,7 +67,7 @@ def runBot():
       reply_markup=markup
     )
 
-  @bot.message_handler(commands=['setIP'])
+  @bot.message_handler(commands=['setip'])
   def askIP(message):
     sent = bot.reply_to(message, "Please insert new IP adress: ")
     bot.register_next_step_handler(sent, handleNewIP)
@@ -141,8 +141,8 @@ def runBot():
 
   bot.set_my_commands([
     telebot.types.BotCommand("start", "Start WoLBot"),
-    telebot.types.BotCommand("setMAC", "Set new MAC address"),
-    telebot.types.BotCommand("setIP", "Set new IP address, required to check status"),
+    telebot.types.BotCommand("setmac", "Set new MAC address"),
+    telebot.types.BotCommand("setip", "Set new IP address, required to check status"),
     telebot.types.BotCommand("status", "Check if the target is online")
   ])
 
