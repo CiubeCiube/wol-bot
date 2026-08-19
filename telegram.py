@@ -87,8 +87,8 @@ def runBot():
 
     markup = telebot.types.InlineKeyboardMarkup()
     markup.row(
-      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveMAC"),
-      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelMAC"),
+      telebot.types.InlineKeyboardButton("Yes", callback_data="saveMAC"),
+      telebot.types.InlineKeyboardButton("No", callback_data="cancelMAC"),
     )
 
     bot.send_message(
@@ -112,8 +112,8 @@ def runBot():
 
     markup = telebot.types.InlineKeyboardMarkup()
     markup.row(
-      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveIP"),
-      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelIP"),
+      telebot.types.InlineKeyboardButton("Yes", callback_data="saveIP"),
+      telebot.types.InlineKeyboardButton("No", callback_data="cancelIP"),
     )
 
     bot.send_message(
@@ -137,8 +137,8 @@ def runBot():
 
     markup = telebot.types.InlineKeyboardMarkup()
     markup.row(
-      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveScript"),
-      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelScript"),
+      telebot.types.InlineKeyboardButton("Yes", callback_data="saveScript"),
+      telebot.types.InlineKeyboardButton("No", callback_data="cancelScript"),
     )
 
     bot.send_message(
