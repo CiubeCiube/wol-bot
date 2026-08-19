@@ -1,2 +1,0 @@
-token = "bot token"
-targetAddress = ""

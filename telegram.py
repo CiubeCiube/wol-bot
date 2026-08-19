@@ -1,81 +1,136 @@
 import telebot
 from ping3 import ping
 
-import conf
-from wol import handleWoL
+import config
+from network import handleWoL
 
 def runBot():
-  bot = telebot.TeleBot(conf.token)
+  bot = telebot.TeleBot(config.token)
 
   pendingText = {}
 
   @bot.message_handler(commands=['start'])
   def start(message):
-    bot.reply_to(message, "Hello there, I am WoLBot.\nFrom now on any sent message will send a WoL packet")
+    chatID = message.chat.id
+    loaded = config.load();
+    sent = bot.reply_to(message, "Hello there, I am WoLBot.\nFrom now on any sent message will send a WoL packet");
+    if loaded["ip"]:
+      bot.send_message(
+        chatID, 
+        f"restored IP address: {config.ipAddress}"
+      )
+
+    if loaded["mac"]:
+      bot.send_message(
+        chatID,
+        f"restored MAC address: {config.macAddress}"
+      )
+    else:
+      bot.send_message(
+        chatID,
+        "No MAC address found"
+      )
+      bot.register_next_step_handler(sent, handleNewMac)
 
   @bot.message_handler(commands=['status'])
   def status(message):
-    if ping('192.168.0.3') > 0:
-      bot.reply_to(message, "Online")
+    if(config.ipAddress != ""):
+      result = ping(config.ipAddress)
+      if result is not None and result > 0:
+        bot.reply_to(message, "Online")
+      else:
+        bot.reply_to(message, "Unreachable")
+
     else:
-      bot.reply_to(message, "Offline")
+      bot.reply_to(message, "Please set an IP address first with /setIP")
 
-  @bot.message_handler(commands=['settarget'])
-  def askTarget(message):
+  @bot.message_handler(commands=['setMAC'])
+  def askMAC(message):
     sent = bot.reply_to(message, "Please insert new MAC adress: ")
-    bot.register_next_step_handler(sent, handleNewTarget)
+    bot.register_next_step_handler(sent, handleNewMac)
 
-  def handleNewTarget(message):
+  def handleNewMac(message):
     messageID = message.chat.id
     input = message.text
     pendingText[messageID] = input
 
     markup = telebot.types.InlineKeyboardMarkup()
     markup.row(
-      telebot.types.InlineKeyboardButton("Confirm", callback_data="save"),
-      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancel"),
+      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveMAC"),
+      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelMAC"),
     )
 
     bot.send_message(
       messageID,
-      f"New target: \n*\"{input}\"*",
+      f"New Mac: \n*\"{input}\"*",
+      parse_mode="Markdown",
+      reply_markup=markup
+    )
+
+  @bot.message_handler(commands=['setIP'])
+  def askIP(message):
+    sent = bot.reply_to(message, "Please insert new IP adress: ")
+    bot.register_next_step_handler(sent, handleNewIP)
+
+  def handleNewIP(message):
+    messageID = message.chat.id
+    input = message.text
+    pendingText[messageID] = input
+
+    markup = telebot.types.InlineKeyboardMarkup()
+    markup.row(
+      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveIP"),
+      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelIP"),
+    )
+
+    bot.send_message(
+      messageID,
+      f"New IP: \n*\"{input}\"*",
       parse_mode="Markdown",
       reply_markup=markup
     )
 
   @bot.callback_query_handler(
-      func=lambda call: call.data in ["save", "cancel"]
+    func=lambda call: call.data in ["saveMAC", "cancelMAC", "saveIP", "cancelIP"]
   )
   def handleSave(call):
     chatID = call.message.chat.id
 
-    if call.data == "save":
-      conf.targetAddress = pendingText[chatID]
+    if call.data == "saveMAC":
+      config.update.mac(pendingText[chatID])
 
       bot.edit_message_text(
-        f"MAC address updated!\nThe updated target is {conf.targetAddress}",
+        f"The updated MAC address is {config.macAddress}",
         chatID,
         call.message.message_id
       )
-    elif conf.targetAddress != "" and call.data == "cancel":
+    elif call.data == "cancelMAC":
+      if config.macAddress != "":
+        bot.edit_message_text(
+            f"Nothing changed, the current MAC address is {config.macAddress}",
+            chatID,
+            call.message.message_id
+        )
+      else:
+        bot.edit_message_text("Nothing changed.", chatID, call.message.message_id)
+        askAgain = bot.send_message(chatID, "MAC address is missing")
+        bot.register_next_step_handler(askAgain, handleNewMac)
+
+    elif call.data == "saveIP":
+      config.update.ip(pendingText[chatID])
+
       bot.edit_message_text(
-        f"Target not updated, the current target is {conf.targetAddress}",
-        chatID,
-        call.message.message_id
-      )
-    else:
-      bot.edit_message_text(
-        "Target not updated",
+        f"The updated IP address is {config.ipAddress}",
         chatID,
         call.message.message_id
       )
 
-      askAgain = bot.send_message(
+    elif call.data == "cancelIP":
+      bot.edit_message_text(
+        f"Nothing changed, the current IP address is {config.ipAddress}",
         chatID,
-        "No valid target was inserted, please try again"
+        call.message.message_id
       )
-
-      bot.register_next_step_handler(askAgain, handleNewTarget)
 
     pendingText.pop(chatID, None)
 
@@ -86,7 +141,9 @@ def runBot():
 
   bot.set_my_commands([
     telebot.types.BotCommand("start", "Start WoLBot"),
-    telebot.types.BotCommand("settarget", "Set new target MAC address")
+    telebot.types.BotCommand("setMAC", "Set new MAC address"),
+    telebot.types.BotCommand("setIP", "Set new IP address, required to check status"),
+    telebot.types.BotCommand("status", "Check if the target is online")
   ])
 
   bot.infinity_polling()
