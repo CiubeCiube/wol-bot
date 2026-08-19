@@ -150,6 +150,8 @@ def runBot():
 
   @bot.message_handler(commands=['runscript'])
   def handleRunScript(message):
+    if not auth:
+      return -1
     runScript(bot, message)
 
   @bot.callback_query_handler(
