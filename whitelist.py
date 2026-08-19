@@ -13,9 +13,9 @@ class whitelist:
         with open(listFile, "r") as file:
           data = json.load(file)
           parsedList = data.get("list", [])
-          return 0
       except json.JSONDecodeError:
         parsedList = []
+      return 0
     else:
       return 1
 
