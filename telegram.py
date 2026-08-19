@@ -7,15 +7,6 @@ from whitelist import whitelist
 
 auth = False
 
-def checkPerms(bot, chatID):
-  global auth
-  if not auth:
-    bot.send_message(
-      chatID,
-      "User not authorized"
-    )
-    return -1
-
 def runBot():
   bot = telebot.TeleBot(config.token)
 
@@ -37,7 +28,8 @@ def runBot():
     if whitelist.find(username) == True:
       auth = True
 
-    checkPerms(bot, chatID)
+    if not auth:
+      return -1
     
     configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
@@ -61,8 +53,8 @@ def runBot():
 
   @bot.message_handler(commands=['status'])
   def status(message):
-    chatID = message.chat.id
-    checkPerms(bot, chatID)
+    if not auth:
+      return -1
     if(config.ipAddress != ""):
       result = ping(config.ipAddress)
       if result is not None and result > 0:
@@ -75,8 +67,8 @@ def runBot():
 
   @bot.message_handler(commands=['setmac'])
   def askMAC(message):
-    chatID = message.chat.id
-    checkPerms(bot, chatID)
+    if not auth:
+      return -1
     sent = bot.reply_to(message, "Please insert the new MAC adress: ")
     bot.register_next_step_handler(sent, handleNewMac)
 
@@ -100,8 +92,8 @@ def runBot():
 
   @bot.message_handler(commands=['setip'])
   def askIP(message):
-    chatID = message.chat.id
-    checkPerms(bot, chatID)
+    if not auth:
+      return -1
     sent = bot.reply_to(message, "Please insert the new IP adress: ")
     bot.register_next_step_handler(sent, handleNewIP)
 
@@ -169,8 +161,8 @@ def runBot():
 
   @bot.message_handler(func=lambda message: True)
   def reply(message):
-    chatID = message.chat.id
-    checkPerms(bot, chatID)
+    if not auth:
+      return -1
     packetStatus = handleWoL()
     bot.reply_to(message, packetStatus["message"])
 
