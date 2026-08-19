@@ -3,6 +3,7 @@ from ping3 import ping
 
 import config
 from network import handleWoL
+from whitelist import whitelist
 
 def runBot():
   bot = telebot.TeleBot(config.token)
@@ -12,15 +13,30 @@ def runBot():
   @bot.message_handler(commands=['start'])
   def start(message):
     chatID = message.chat.id
-    loaded = config.load();
+
+    if whitelist.load() != 0:
+      bot.send_message(
+        chatID,
+        "Error while loading whitelist"
+      )
+      return 1;
+
+    username = message.from_user.username
+    if whitelist.find(username) == False:
+      bot.send_message(
+        chatID,
+        "User not authorized"
+      )
+    
+    configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
-    if loaded["ip"]:
+    if configLoaded["ip"]:
       bot.send_message(
         chatID, 
         f"restored IP address: {config.ipAddress}"
       )
 
-    if loaded["mac"]:
+    if configLoaded["mac"]:
       bot.send_message(
         chatID,
         f"restored MAC address: {config.macAddress}"
