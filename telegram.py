@@ -14,7 +14,7 @@ def checkPerms(bot, chatID):
       chatID,
       "User not authorized"
     )
-    bot.stop_polling()
+    return -1
 
 def runBot():
   bot = telebot.TeleBot(config.token)
@@ -36,6 +36,8 @@ def runBot():
     username = message.from_user.username
     if whitelist.find(username) == True:
       auth = True
+
+    checkPerms(bot, chatID)
     
     configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
