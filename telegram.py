@@ -79,4 +79,9 @@ def runBot():
     packetStatus = handleWoL()
     bot.reply_to(message, packetStatus["message"])
 
+  bot.set_my_commands([
+    telebot.types.BotCommand("start", "Start WoLBot"),
+    telebot.types.BotCommand("settarget", "Set new target MAC address")
+  ])
+
   bot.infinity_polling()
