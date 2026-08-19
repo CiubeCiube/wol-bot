@@ -13,7 +13,7 @@ def runBot():
   def start(message):
     chatID = message.chat.id
     loaded = config.load();
-    sent = bot.reply_to(message, "Hello there, I am WoLBot.\nFrom now on any sent message will send a WoL packet");
+    sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
     if loaded["ip"]:
       bot.send_message(
         chatID, 
