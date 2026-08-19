@@ -4,11 +4,7 @@ A Telegram bot utility for Wake-on-LAN
 
 - Tested with Python 3.14.7
 
----
-
-###Required Packages
-
-| Name |
+| Required Packages |
 |---|
 | pyTelegramBotAPI |
 | wakeonlan |
