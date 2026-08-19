@@ -6,6 +6,16 @@ A Telegram bot utility for Wake-on-LAN
 
 ---
 
+###Required Packages
+
+| Name |
+|---|
+| pyTelegramBotAPI |
+| wakeonlan |
+| ping3 |
+
+---
+
 ### Available commands
 | Command | Description |
 |---|---|
