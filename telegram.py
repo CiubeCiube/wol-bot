@@ -28,7 +28,7 @@ def runBot():
     else:
       bot.send_message(
         chatID,
-        "No MAC address found"
+        "Please insert the MAC address"
       )
       bot.register_next_step_handler(sent, handleNewMac)
 
@@ -112,7 +112,7 @@ def runBot():
             call.message.message_id
         )
       else:
-        bot.edit_message_text("Nothing changed.", chatID, call.message.message_id)
+        bot.edit_message_text("Nothing changed", chatID, call.message.message_id)
         askAgain = bot.send_message(chatID, "MAC address is missing")
         bot.register_next_step_handler(askAgain, handleNewMac)
 
