@@ -5,6 +5,17 @@ import config
 from network import handleWoL
 from whitelist import whitelist
 
+auth = False
+
+def checkPerms(bot, chatID):
+  global auth
+  if not auth:
+    bot.send_message(
+      chatID,
+      "User not authorized"
+    )
+    bot.stop_polling()
+
 def runBot():
   bot = telebot.TeleBot(config.token)
 
@@ -12,6 +23,7 @@ def runBot():
 
   @bot.message_handler(commands=['start'])
   def start(message):
+    global auth
     chatID = message.chat.id
 
     if whitelist.load() != 0:
@@ -22,12 +34,8 @@ def runBot():
       return 1;
 
     username = message.from_user.username
-    if whitelist.find(username) == False:
-      bot.send_message(
-        chatID,
-        "User not authorized"
-      )
-      return -1
+    if whitelist.find(username) == True:
+      auth = True
     
     configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
@@ -51,6 +59,8 @@ def runBot():
 
   @bot.message_handler(commands=['status'])
   def status(message):
+    chatID = message.chat.id
+    checkPerms(bot, chatID)
     if(config.ipAddress != ""):
       result = ping(config.ipAddress)
       if result is not None and result > 0:
@@ -63,6 +73,8 @@ def runBot():
 
   @bot.message_handler(commands=['setmac'])
   def askMAC(message):
+    chatID = message.chat.id
+    checkPerms(bot, chatID)
     sent = bot.reply_to(message, "Please insert the new MAC adress: ")
     bot.register_next_step_handler(sent, handleNewMac)
 
@@ -86,6 +98,8 @@ def runBot():
 
   @bot.message_handler(commands=['setip'])
   def askIP(message):
+    chatID = message.chat.id
+    checkPerms(bot, chatID)
     sent = bot.reply_to(message, "Please insert the new IP adress: ")
     bot.register_next_step_handler(sent, handleNewIP)
 
@@ -153,6 +167,8 @@ def runBot():
 
   @bot.message_handler(func=lambda message: True)
   def reply(message):
+    chatID = message.chat.id
+    checkPerms(bot, chatID)
     packetStatus = handleWoL()
     bot.reply_to(message, packetStatus["message"])
 
