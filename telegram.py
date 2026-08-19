@@ -224,7 +224,8 @@ def runBot():
     telebot.types.BotCommand("setmac", "Set new MAC address"),
     telebot.types.BotCommand("setip", "Set new IP address, required to check status"),
     telebot.types.BotCommand("status", "Check if the target is online"),
-    telebot.types.BotCommand("setscript", "Set the script path to execute")
+    telebot.types.BotCommand("setscript", "Set the script path to execute"),
+    telebot.types.BotCommand("runscript", "Execute the script at the set path")
   ])
 
   bot.infinity_polling()
