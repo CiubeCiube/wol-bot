@@ -4,6 +4,7 @@ from ping3 import ping
 import config
 from network import handleWoL
 from whitelist import whitelist
+from script import runScript
 
 auth = False
 
@@ -33,6 +34,13 @@ def runBot():
     
     configLoaded = config.load();
     sent = bot.reply_to(message, "Hello there, I am PocketWoLBot.\nFrom now on any sent message will send a WoL packet\nDeveloped by @CiubeCiube");
+
+    if configLoaded["script"]:
+      bot.send_message(
+        chatID,
+        f"restored script path: {config.scriptPath}"
+      )
+
     if configLoaded["ip"]:
       bot.send_message(
         chatID, 
@@ -115,8 +123,37 @@ def runBot():
       reply_markup=markup
     )
 
+  @bot.message_handler(commands=['setscript'])
+  def askscript(message):
+    if not auth:
+      return -1
+    sent = bot.reply_to(message, "Please insert the new script path: ")
+    bot.register_next_step_handler(sent, handleNewScript)
+
+  def handleNewScript(message):
+    messageID = message.chat.id
+    input = message.text
+    pendingText[messageID] = input
+
+    markup = telebot.types.InlineKeyboardMarkup()
+    markup.row(
+      telebot.types.InlineKeyboardButton("Confirm", callback_data="saveScript"),
+      telebot.types.InlineKeyboardButton("Cancel", callback_data="cancelScript"),
+    )
+
+    bot.send_message(
+      messageID,
+      f"New script path: \n*\"{input}\"*",
+      parse_mode="Markdown",
+      reply_markup=markup
+    )
+
+  @bot.message_handler(commands=['runscript'])
+  def handleRunScript(message):
+    runScript(bot, message)
+
   @bot.callback_query_handler(
-    func=lambda call: call.data in ["saveMAC", "cancelMAC", "saveIP", "cancelIP"]
+    func=lambda call: call.data in ["saveMAC", "cancelMAC", "saveIP", "cancelIP", "saveScript", "cancelScript"]
   )
   def handleSave(call):
     chatID = call.message.chat.id
@@ -157,6 +194,22 @@ def runBot():
         call.message.message_id
       )
 
+    elif call.data == "saveScript":
+      config.update.script(pendingText[chatID])
+
+      bot.edit_message_text(
+        f"The updated script path is {config.scriptPath}",
+        chatID,
+        call.message.message_id
+      )
+
+    elif call.data == "cancelScript":
+      bot.edit_message_text(
+        f"Nothing changed, the current script path is {config.scriptPath}",
+        chatID,
+        call.message.message_id
+      )
+
     pendingText.pop(chatID, None)
 
   @bot.message_handler(func=lambda message: True)
@@ -170,7 +223,8 @@ def runBot():
     telebot.types.BotCommand("start", "Start WoLBot"),
     telebot.types.BotCommand("setmac", "Set new MAC address"),
     telebot.types.BotCommand("setip", "Set new IP address, required to check status"),
-    telebot.types.BotCommand("status", "Check if the target is online")
+    telebot.types.BotCommand("status", "Check if the target is online"),
+    telebot.types.BotCommand("setscript", "Set the script path to execute")
   ])
 
   bot.infinity_polling()

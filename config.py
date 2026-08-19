@@ -6,17 +6,20 @@ configFile = "config.json"
 token = "bot token"
 macAddress = ""
 ipAddress = ""
+scriptPath = ""
 
 def load():
-  global macAddress, ipAddress
+  global macAddress, ipAddress, scriptPath
   if os.path.exists(configFile):
     with open(configFile, "r") as file:
       data = json.load(file)
       macAddress = data.get("macAddress", "")
       ipAddress = data.get("ipAddress", "")
+      scriptPath = data.get("scriptPath", "")
   return {
     "mac": macAddress != "", 
-    "ip": ipAddress != ""
+    "ip": ipAddress != "",
+    "script": scriptPath != ""
   }
 
 class update:
@@ -27,7 +30,8 @@ class update:
     with open(configFile, "w") as file:
       json.dump({
         "macAddress": new,
-        "ipAddress": ipAddress
+        "ipAddress": ipAddress,
+        "scriptPath": scriptPath
       }, file)
 
   @staticmethod
@@ -37,5 +41,18 @@ class update:
     with open(configFile, "w") as file:
       json.dump({
         "macAddress": macAddress,
-        "ipAddress": new
+        "ipAddress": new,
+        "scriptPath": scriptPath
       }, file)
+
+  @staticmethod
+  def script(new):
+    global scriptPath
+    scriptPath = new
+    with open(configFile, "w") as file:
+      json.dump({
+        "macAdress": macAddress,
+        "ipAdress": ipAddress,
+        "scriptPath": scriptPath
+      }, file)
+  
