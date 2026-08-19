@@ -1,6 +1,3 @@
-import telebot
-import wakeonlan
-import os
+from telegram import runBot
 
-from conf import token;
-
+runBot()
