@@ -3,7 +3,6 @@ import os
 
 configFile = "config.json"
 
-token = "bot token"
 macAddress = ""
 ipAddress = ""
 scriptPath = ""

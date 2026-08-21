@@ -1,5 +1,7 @@
 import telebot
 from ping3 import ping
+import os
+import json
 
 import config
 from network import handleWoL
@@ -8,8 +10,17 @@ from script import runScript
 
 auth = False
 
+botTokenFile = "bot-token.json"
+
 def runBot():
-  bot = telebot.TeleBot(config.token)
+  if not os.path.exists(botTokenFile):
+    print("Missing bot token\nAdd it in bot-token.json")
+    return 1
+
+  with open(botTokenFile) as file:
+    data = json.load(file)
+    botToken = data.get("token", "")
+  bot = telebot.TeleBot(botToken)
 
   pendingText = {}
 
