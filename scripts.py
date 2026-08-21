@@ -125,8 +125,30 @@ def reboot(bot, message):
     chatID = message.chat.id
     pendingData = {}
 
-    sent = bot.send_message(chatID, "Please insert the SSH username:")
-    bot.register_next_step_handler(sent, handleUsername)
+    markup = telebot.types.InlineKeyboardMarkup()
+    markup.row(
+        telebot.types.InlineKeyboardButton("Yes", callback_data="confirmReboot"),
+        telebot.types.InlineKeyboardButton("No", callback_data="abortReboot"),
+    )
+    bot.send_message(
+        chatID,
+        f"Do you want to proceed with reboot?",
+        parse_mode="Markdown",
+        reply_markup=markup
+    )
+
+    @bot.callback_query_handler(func=lambda call: call.data in ["confirmReboot", "abortReboot"])
+    def handleConfirm(call):
+        if call.message.chat.id != chatID:
+            return
+        bot.answer_callback_query(call.id)
+
+        if call.data == "abortReboot":
+            bot.edit_message_text("Aborted.", chatID, call.message.message_id)
+            return
+
+        sent = bot.send_message(chatID, "Please insert the SSH username:")
+        bot.register_next_step_handler(sent, handleUsername)
 
     def handleUsername(message):
         pendingData["username"] = message.text
@@ -142,24 +164,25 @@ def reboot(bot, message):
         markup = telebot.types.InlineKeyboardMarkup()
         markup.row(
             telebot.types.InlineKeyboardButton("Yes", callback_data="executeReboot"),
-            telebot.types.InlineKeyboardButton("No", callback_data="abortReboot"),
+            telebot.types.InlineKeyboardButton("No", callback_data="abortReboot2"),
         )
         bot.send_message(
             chatID,
-            f"Confirm reboot?\n\n"
+            f"Confirm execution?\n\n"
             f"Username: `{pendingData['username']}`\n"
-            f"Password: `{pendingData['password']}`",
+            f"Password: `{pendingData['password']}`\n"
+            f"Script: `{config.scriptPath}`",
             parse_mode="Markdown",
             reply_markup=markup
         )
 
-    @bot.callback_query_handler(func=lambda call: call.data in ["executeReboot", "abortReboot"])
+    @bot.callback_query_handler(func=lambda call: call.data in ["executeReboot", "abortReboot2"])
     def handleExecute(call):
         if call.message.chat.id != chatID:
             return
         bot.answer_callback_query(call.id)
 
-        if call.data == "abortReboot":
+        if call.data == "abortReboot2":
             bot.delete_message(chatID, pendingData["usernameMsgID"])
             bot.delete_message(chatID, pendingData["passwordMsgID"])
             bot.edit_message_text("Aborted.", chatID, call.message.message_id)
@@ -168,10 +191,41 @@ def reboot(bot, message):
         bot.delete_message(chatID, pendingData["usernameMsgID"])
         bot.delete_message(chatID, pendingData["passwordMsgID"])
 
-        bot.edit_message_text("Rebooting...", chatID, call.message.message_id)
+        bot.edit_message_text(
+            "Rebooting...",
+            chatID,
+            call.message.message_id,
+            parse_mode="Markdown"
+        )
 
-        result = subprocess.run(["sudo", "reboot"])
-        if result.returncode != 0:
-            bot.send_message(chatID, "Reboot failed, make sure the bot has sudo permissions for reboot.")
+        try:
+            client = paramiko.SSHClient()
+            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            client.connect(
+                config.ipAddress,
+                username=pendingData["username"],
+                password=pendingData["password"]
+            )
+
+            stdin, stdout, stderr = client.exec_command(f"sudo reboot")
+            stdin.write(pendingData["password"] + "\n")
+            stdin.flush()
+
+            output = stdout.read().decode().strip()
+            error = stderr.read().decode().strip()
+            client.close()
+
+            error_lines = [l for l in error.splitlines() if "[sudo]" not in l]
+            error = "\n".join(error_lines).strip()
+
+            if output:
+                bot.send_message(chatID, f"Output:\n```\n{output}\n```", parse_mode="Markdown")
+            if error:
+                bot.send_message(chatID, f"Errors:\n```\n{error}\n```", parse_mode="Markdown")
+            if not output and not error:
+                bot.send_message(chatID, "Script executed with no output.")
+
+        except Exception as e:
+            bot.send_message(chatID, f"Connection error: {e}")
 
         pendingData.clear()

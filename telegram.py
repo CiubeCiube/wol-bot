@@ -165,7 +165,7 @@ def runBot():
   def handleRunScript(message):
     if not auth:
       return -1
-    scripts.unScript(bot, message)
+    scripts.runScript(bot, message)
 
   @bot.message_handler(commands=['wakeup'])
   def reply(message):
