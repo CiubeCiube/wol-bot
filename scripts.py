@@ -1,5 +1,7 @@
 import telebot
 import paramiko
+import os
+import subprocess
 
 import config
 
@@ -81,7 +83,7 @@ def runScript(bot, message):
         bot.delete_message(chatID, pendingData["passwordMsgID"])
 
         bot.edit_message_text(
-            f"🚀 Launching script `{config.scriptPath}`...",
+            f"Launching script `{config.scriptPath}`...",
             chatID,
             call.message.message_id,
             parse_mode="Markdown"
@@ -108,7 +110,7 @@ def runScript(bot, message):
             error = "\n".join(error_lines).strip()
 
             if output:
-                bot.send_message(chatID, f"📤 Output:\n```\n{output}\n```", parse_mode="Markdown")
+                bot.send_message(chatID, f"Output:\n```\n{output}\n```", parse_mode="Markdown")
             if error:
                 bot.send_message(chatID, f"Errors:\n```\n{error}\n```", parse_mode="Markdown")
             if not output and not error:
@@ -116,5 +118,60 @@ def runScript(bot, message):
 
         except Exception as e:
             bot.send_message(chatID, f"Connection error: {e}")
+
+        pendingData.clear()
+
+def reboot(bot, message):
+    chatID = message.chat.id
+    pendingData = {}
+
+    sent = bot.send_message(chatID, "Please insert the SSH username:")
+    bot.register_next_step_handler(sent, handleUsername)
+
+    def handleUsername(message):
+        pendingData["username"] = message.text
+        pendingData["usernameMsgID"] = message.message_id
+
+        sent = bot.send_message(chatID, "Please insert the SSH password:")
+        bot.register_next_step_handler(sent, handlePassword)
+
+    def handlePassword(message):
+        pendingData["password"] = message.text
+        pendingData["passwordMsgID"] = message.message_id
+
+        markup = telebot.types.InlineKeyboardMarkup()
+        markup.row(
+            telebot.types.InlineKeyboardButton("Yes", callback_data="executeReboot"),
+            telebot.types.InlineKeyboardButton("No", callback_data="abortReboot"),
+        )
+        bot.send_message(
+            chatID,
+            f"Confirm reboot?\n\n"
+            f"Username: `{pendingData['username']}`\n"
+            f"Password: `{pendingData['password']}`",
+            parse_mode="Markdown",
+            reply_markup=markup
+        )
+
+    @bot.callback_query_handler(func=lambda call: call.data in ["executeReboot", "abortReboot"])
+    def handleExecute(call):
+        if call.message.chat.id != chatID:
+            return
+        bot.answer_callback_query(call.id)
+
+        if call.data == "abortReboot":
+            bot.delete_message(chatID, pendingData["usernameMsgID"])
+            bot.delete_message(chatID, pendingData["passwordMsgID"])
+            bot.edit_message_text("Aborted.", chatID, call.message.message_id)
+            return
+
+        bot.delete_message(chatID, pendingData["usernameMsgID"])
+        bot.delete_message(chatID, pendingData["passwordMsgID"])
+
+        bot.edit_message_text("Rebooting...", chatID, call.message.message_id)
+
+        result = subprocess.run(["sudo", "reboot"])
+        if result.returncode != 0:
+            bot.send_message(chatID, "Reboot failed, make sure the bot has sudo permissions for reboot.")
 
         pendingData.clear()

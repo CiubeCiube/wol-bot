@@ -6,7 +6,7 @@ import json
 import config
 from network import handleWoL
 from whitelist import whitelist
-from script import runScript
+from scripts import runScript
 
 auth = False
 
