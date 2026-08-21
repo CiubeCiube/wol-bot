@@ -13,6 +13,8 @@ def runBot():
 
   pendingText = {}
 
+  print("Bot started!")
+
   @bot.message_handler(commands=['start'])
   def start(message):
     global auth
@@ -77,7 +79,7 @@ def runBot():
   def askMAC(message):
     if not auth:
       return -1
-    sent = bot.reply_to(message, "Please insert the new MAC adress: ")
+    sent = bot.reply_to(message, "Please insert the new MAC address: ")
     bot.register_next_step_handler(sent, handleNewMac)
 
   def handleNewMac(message):
@@ -102,7 +104,7 @@ def runBot():
   def askIP(message):
     if not auth:
       return -1
-    sent = bot.reply_to(message, "Please insert the new IP adress: ")
+    sent = bot.reply_to(message, "Please insert the new IP address: ")
     bot.register_next_step_handler(sent, handleNewIP)
 
   def handleNewIP(message):
