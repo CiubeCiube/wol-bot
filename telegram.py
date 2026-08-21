@@ -6,7 +6,7 @@ import json
 import config
 from network import handleWoL
 from whitelist import whitelist
-from scripts import runScript
+import scripts
 
 auth = False
 
@@ -165,7 +165,20 @@ def runBot():
   def handleRunScript(message):
     if not auth:
       return -1
-    runScript(bot, message)
+    scripts.unScript(bot, message)
+
+  @bot.message_handler(commands=['wakeup'])
+  def reply(message):
+    if not auth:
+      return -1
+    packetStatus = handleWoL()
+    bot.reply_to(message, packetStatus["message"])
+
+  @bot.message_handler(commands=['reboot'])
+  def handleReboot(message):
+    if not auth:
+      return -1
+    scripts.reboot(bot, message)
 
   @bot.callback_query_handler(
     func=lambda call: call.data in ["saveMAC", "cancelMAC", "saveIP", "cancelIP", "saveScript", "cancelScript"]
@@ -227,20 +240,15 @@ def runBot():
 
     pendingText.pop(chatID, None)
 
-  @bot.message_handler(func=lambda message: True)
-  def reply(message):
-    if not auth:
-      return -1
-    packetStatus = handleWoL()
-    bot.reply_to(message, packetStatus["message"])
-
   bot.set_my_commands([
     telebot.types.BotCommand("start", "Start WoLBot"),
+    telebot.types.BotCommand("wakeup", "Send a magic packet"),
+    telebot.types.BotCommand("status", "Check if the target is online"),
+    telebot.types.BotCommand("runscript", "Execute the script at the set path"),
+    telebot.types.BotCommand("reboot", "Reboot the device hosting this bot"),
     telebot.types.BotCommand("setmac", "Set new MAC address"),
     telebot.types.BotCommand("setip", "Set new IP address, required to check status"),
-    telebot.types.BotCommand("status", "Check if the target is online"),
     telebot.types.BotCommand("setscript", "Set the script path to execute"),
-    telebot.types.BotCommand("runscript", "Execute the script at the set path")
   ])
 
   bot.infinity_polling()
