@@ -51,8 +51,8 @@ class update:
     scriptPath = new
     with open(configFile, "w") as file:
       json.dump({
-        "macAdress": macAddress,
-        "ipAdress": ipAddress,
+        "macAddress": macAddress,
+        "ipAddress": ipAddress,
         "scriptPath": scriptPath
       }, file)
   
