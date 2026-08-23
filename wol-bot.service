@@ -1,0 +1,12 @@
+[Unit]
+Description=Telegram bot to send magic packet
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=PROJECT DIRECTORY/log-time.sh
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
