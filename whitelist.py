@@ -2,7 +2,7 @@ import json
 import os
 
 parsedList = []
-listFile = "whitelist.json"
+listFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "whitelist.json")
 
 class whitelist:
   @staticmethod

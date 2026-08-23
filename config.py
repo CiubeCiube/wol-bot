@@ -1,7 +1,7 @@
 import json
 import os
 
-configFile = "config.json"
+configFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
 
 macAddress = ""
 ipAddress = ""

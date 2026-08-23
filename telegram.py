@@ -10,7 +10,7 @@ import scripts
 
 auth = False
 
-botTokenFile = "bot-token.json"
+botTokenFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot-token.json")
 
 def runBot():
   if not os.path.exists(botTokenFile):
