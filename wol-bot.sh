@@ -1,5 +1,7 @@
 #!/bin/bash
 
+#Replace the placeholder with the actual project path
+
 PROJECT_PATH="project directory"
 LOG_FILE="/var/log/wol-bot.log"
 

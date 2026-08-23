@@ -51,19 +51,22 @@ def runBot():
     if configLoaded["script"]:
       bot.send_message(
         chatID,
-        f"restored script path: {config.scriptPath}"
+        f"restored script path: `{config.scriptPath}`",
+        parse_mode="Markdown",
       )
 
     if configLoaded["ip"]:
       bot.send_message(
         chatID, 
-        f"restored IP address: {config.ipAddress}"
+        f"restored IP address: `{config.ipAddress}`",
+        parse_mode="Markdown"
       )
 
     if configLoaded["mac"]:
       bot.send_message(
         chatID,
-        f"restored MAC address: {config.macAddress}"
+        f"restored MAC address: `{config.macAddress}`",
+        parse_mode="Markdown"
       )
     else:
       bot.send_message(
@@ -106,7 +109,7 @@ def runBot():
 
     bot.send_message(
       messageID,
-      f"New Mac: \n*\"{input}\"*",
+      f"New Mac: \n`{input}`",
       parse_mode="Markdown",
       reply_markup=markup
     )
@@ -131,7 +134,7 @@ def runBot():
 
     bot.send_message(
       messageID,
-      f"New IP: \n*\"{input}\"*",
+      f"New IP: \n`{input}`",
       parse_mode="Markdown",
       reply_markup=markup
     )
@@ -156,7 +159,7 @@ def runBot():
 
     bot.send_message(
       messageID,
-      f"New script path: \n*\"{input}\"*",
+      f"New script path: \n`{input}`",
       parse_mode="Markdown",
       reply_markup=markup
     )
@@ -174,12 +177,6 @@ def runBot():
     packetStatus = handleWoL()
     bot.reply_to(message, packetStatus["message"])
 
-  # @bot.message_handler(commands=['reboot'])
-  # def handleReboot(message):
-  #   if not auth:
-  #     return -1
-  #   scripts.reboot(bot, message)
-
   @bot.callback_query_handler(
     func=lambda call: call.data in ["saveMAC", "cancelMAC", "saveIP", "cancelIP", "saveScript", "cancelScript"]
   )
@@ -190,14 +187,14 @@ def runBot():
       config.update.mac(pendingText[chatID])
 
       bot.edit_message_text(
-        f"The updated MAC address is {config.macAddress}",
+        f"The updated MAC address is `{config.macAddress}`",
         chatID,
         call.message.message_id
       )
     elif call.data == "cancelMAC":
       if config.macAddress != "":
         bot.edit_message_text(
-            f"Nothing changed, the current MAC address is {config.macAddress}",
+            f"Nothing changed, the current MAC address is `{config.macAddress}`",
             chatID,
             call.message.message_id
         )
@@ -210,14 +207,14 @@ def runBot():
       config.update.ip(pendingText[chatID])
 
       bot.edit_message_text(
-        f"The updated IP address is {config.ipAddress}",
+        f"The updated IP address is `{config.ipAddress}`",
         chatID,
         call.message.message_id
       )
 
     elif call.data == "cancelIP":
       bot.edit_message_text(
-        f"Nothing changed, the current IP address is {config.ipAddress}",
+        f"Nothing changed, the current IP address is `{config.ipAddress}`",
         chatID,
         call.message.message_id
       )
@@ -226,14 +223,14 @@ def runBot():
       config.update.script(pendingText[chatID])
 
       bot.edit_message_text(
-        f"The updated script path is {config.scriptPath}",
+        f"The updated script path is `{config.scriptPath}`",
         chatID,
         call.message.message_id
       )
 
     elif call.data == "cancelScript":
       bot.edit_message_text(
-        f"Nothing changed, the current script path is {config.scriptPath}",
+        f"Nothing changed, the current script path is `{config.scriptPath}`",
         chatID,
         call.message.message_id
       )
@@ -245,7 +242,6 @@ def runBot():
     telebot.types.BotCommand("wakeup", "Send a magic packet"),
     telebot.types.BotCommand("status", "Check if the target is online"),
     telebot.types.BotCommand("runscript", "Execute the script at the set path"),
-    # telebot.types.BotCommand("reboot", "Reboot the device hosting this bot"),
     telebot.types.BotCommand("setmac", "Set new MAC address"),
     telebot.types.BotCommand("setip", "Set new IP address, required to check status"),
     telebot.types.BotCommand("setscript", "Set the script path to execute"),

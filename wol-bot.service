@@ -1,10 +1,13 @@
+#Copy this file at /etc/systemd/system/
+#Replace the placeholder with the actual project path
+
 [Unit]
 Description=Telegram bot to send magic packet
 After=network.target
 
 [Service]
-Type=oneshot
-ExecStart=PROJECT DIRECTORY/log-time.sh
+Type=simple
+ExecStart=/PROJECT DIRECTORY/wol-bot.sh
 User=root
 Group=root
 
